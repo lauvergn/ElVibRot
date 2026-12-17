@@ -1302,34 +1302,38 @@ STOP
       real (kind=Rkind), intent(inout) :: w(nq)
       real (kind=Rkind), intent(in)    :: d0RGB(nq,nb)
 
-
-
 !---------- working variables ----------------------------------------
-      real (kind=Rkind) :: A(nb**2,nq)
-      real (kind=Rkind) :: B(nb**2)
+      real (kind=Rkind), allocatable :: A(:,:)
+      real (kind=Rkind), allocatable :: B(:)
 
-      real (kind=Rkind) :: AtA(nq,nq)
-      real (kind=Rkind) :: AtB(nq)
+      real (kind=Rkind), allocatable :: AtA(:,:)
+      real (kind=Rkind), allocatable :: AtB(:)
+      real (kind=Rkind), allocatable :: ErrW(:)
 
-      integer           ::  i,j,ij
+      integer           ::  i,j,ij,nbb
 
 !---------------------------------------------------------------------
-      logical,parameter :: debug= .FALSE.
-!     logical,parameter :: debug= .TRUE.
+      !logical,parameter :: debug= .FALSE.
+      logical,parameter :: debug= .TRUE.
       character (len=*), parameter :: name_sub='Weight_OF_grid'
 !---------------------------------------------------------------------
       IF (debug) THEN
         write(out_unit,*)
         write(out_unit,*) 'BEGINNING ',name_sub
-        write(out_unit,*)
+        write(out_unit,*) 'nb,nq',nb,nq
+        write(out_unit,*) 'shape w',shape(w)
       END IF
 !---------------------------------------------------------------------
 
       ! matrices of the linear (rectangular) system A.W=B
+      nbb = nb*(nb+1)/2
+      allocate(A(nbb,nq))
+      allocate(B(nbb))
+
       ij = 0
       B(:) = ZERO
       DO i=1,nb
-      DO j=1,nb
+      DO j=i,nb
         ij = ij + 1
         IF (i == j) B(ij) = ONE
         A(ij,:) = d0RGB(:,i)*d0RGB(:,j)
@@ -1337,13 +1341,18 @@ STOP
       END DO
 
       ! matrices of the linear (square nq*nq) system AtA.W=AtB
-      AtA(:,:) = matmul(transpose(A),A)
-      AtB(:)   = matmul(transpose(A),B)
+      AtA = matmul(transpose(A),A)
+      AtB = matmul(transpose(A),B)
 
       ! Solve the linear system AtA.W=AtB
       W = LinearSys_Solve(AtA,AtB)
-!---------------------------------------------------------------------
+
+      ErrW = matmul(A,w)-B
+      write(out_unit,*) 'error weight: ',sqrt(dot_product(ErrW,ErrW))
+
+      !---------------------------------------------------------------------
       IF (debug) THEN
+        write(out_unit,*) 'error: ', ErrW
         write(out_unit,*) 'w',w
         write(out_unit,*) 'END ',name_sub
       END IF
@@ -1448,6 +1457,7 @@ STOP
 
       real (kind=Rkind), allocatable :: AtA(:,:)
       real (kind=Rkind), allocatable :: AtB(:)
+      real (kind=Rkind), allocatable :: ErrW(:)
 
       integer           ::  i,j,k,ij,nq
       logical           :: check_basis_save
@@ -1498,6 +1508,10 @@ STOP
 
       ! Solve the linear system AtA.W=AtB
       basis_temp%w = LinearSys_Solve(AtA,AtB)
+
+      ErrW = matmul(A,basis_temp%w)-B
+      write(out_unit,*) 'error weight: ',sqrt(dot_product(ErrW,ErrW))
+
       IF (debug) write(out_unit,*) 'w',basis_temp%w
       WHERE (basis_temp%w < ZERO)                                       &
                           basis_temp%w(:) = basis_temp%w(:) * 0.9_Rkind
