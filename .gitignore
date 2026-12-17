@@ -3,6 +3,7 @@
 ElVibRot.code-workspace
 **/.*.swp
 **/.DS_Store
+**/*.i
 
 Source_ElVibRot/sub_Basis/laguerre_integrands.sh
 Source_ElVibRot/sub_Basis/laguerre_integrands.txt
