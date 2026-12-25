@@ -2326,7 +2326,6 @@ MODULE mod_basis
         flush(out_unit)
       END IF
 !-----------------------------------------------------------
-      !stop 'coucou sub_dnGB_TO_dnGG'
       END SUBROUTINE sub_dnGB_TO_dnGG
 
       SUBROUTINE pack_basis(basis_set,sortX)

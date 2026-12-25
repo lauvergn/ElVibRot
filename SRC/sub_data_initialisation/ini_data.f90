@@ -448,7 +448,6 @@
  !      !CALL Set_TDParam_FROM_basis(para_AllBasis%BasisnD,[3.0_Rkind,5.0_Rkind,2.0_Rkind,12.0_Rkind])
  !      CALL Set_TDParam_FROM_basis(para_AllBasis%BasisnD,[3.0_Rkind,5.0_Rkind,2.0_Rkind])
  !      write(out_unit,*) "BuildBasis_done? ",para_AllBasis%BasisnD%BuildBasis_done
- !      write(out_unit,*) "coucou"
  !
  !       CALL Auto_basis(para_Tnum,mole,para_AllBasis,para_ReadOp)
  !       write(out_unit,*) "BuildBasis_done? ",para_AllBasis%BasisnD%BuildBasis_done
